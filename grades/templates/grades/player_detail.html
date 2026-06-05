@@ -1,0 +1,71 @@
+{% extends "grades/layout.html" %}
+
+{% block body %}
+
+<h2>
+    {{ player.name }}
+</h2>
+
+<p>
+    Position:
+    {{ player.position }}
+</p>
+
+<p>
+    Age:
+    {{ player.age }}
+</p>
+
+<p>
+    Goal:
+    {{ player.goal }}
+</p>
+
+<hr>
+
+<h2>
+    Training Sessions
+</h2>
+
+<div class="players-grid">
+
+    {% for session in sessions %}
+
+        <div class="player-card">
+
+            <h3>
+                {{ session.title }}
+            </h3>
+
+            <p>
+                Category:
+                {{ session.category }}
+            </p>
+
+            <p>
+                Duration:
+                {{ session.duration }} minutes
+            </p>
+
+            <p>
+                Intensity:
+                {{ session.intensity }}/10
+            </p>
+
+            <p>
+                {{ session.notes }}
+            </p>
+
+        </div>
+
+    {% empty %}
+
+        <p>
+            No sessions yet.
+        </p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

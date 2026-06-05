@@ -1,0 +1,21 @@
+{% extends "grades/layout.html" %}
+
+{% block body %}
+
+<h2>Add Training Session</h2>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">
+
+        Add Session
+
+    </button>
+
+</form>
+
+{% endblock %}

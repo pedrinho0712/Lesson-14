@@ -1,0 +1,25 @@
+{% extends "todoapp/layout.html" %}
+
+{% block body %}
+
+<h2>Add a New Task</h2>
+
+<form action="{% url 'todoapp:add' %}" method="post">
+
+    {% csrf_token %}
+
+    {{ form }}
+
+    <br><br>
+
+    <input type="submit" value="Add Task">
+
+</form>
+
+<p>
+    <a href="{% url 'todoapp:index' %}">
+        Back to Home
+    </a>
+</p>
+
+{% endblock %}

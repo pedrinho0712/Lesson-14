@@ -1,0 +1,99 @@
+{% extends "grades/layout.html" %}
+
+{% block body %}
+
+<h2>Your Players</h2>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <h3>Total Players</h3>
+        <p>{{ total_players }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Sessions</h3>
+        <p>{{ total_sessions }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Average Intensity</h3>
+        <p>{{ average_intensity }}/10</p>
+    </div>
+
+</div>
+
+<div class="players-grid">
+
+    {% for player in players %}
+
+        <div class="player-card">
+
+            <h3>
+
+                <a href="{% url 'grades:player_detail' player.id %}">
+                    {{ player.name }}
+                </a>
+
+            </h3>
+
+            <p>
+                Position:
+                {{ player.position }}
+            </p>
+
+            <p>
+                Age:
+                {{ player.age }}
+            </p>
+
+            <p>
+                Goal:
+                {{ player.goal }}
+            </p>
+
+        </div>
+
+    {% empty %}
+
+        <p>
+            No players added yet.
+        </p>
+
+    {% endfor %}
+
+</div>
+
+<hr>
+
+<h2>Training Sessions</h2>
+
+<div class="filter-buttons">
+
+    <button data-category="All">
+        All
+    </button>
+
+    <button data-category="Strength">
+        Strength
+    </button>
+
+    <button data-category="Conditioning">
+        Conditioning
+    </button>
+
+    <button data-category="Agility">
+        Agility
+    </button>
+
+    <button data-category="Recovery">
+        Recovery
+    </button>
+
+</div>
+
+<div id="sessions-container">
+
+</div>
+
+{% endblock %}

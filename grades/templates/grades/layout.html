@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Soccer Performance Tracker</title>
+
+    {% load static %}
+
+    <link rel="stylesheet"
+          href="{% static 'grades/styles.css' %}">
+
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <h1>
+            ⚽ Soccer Performance Tracker
+        </h1>
+
+        <div>
+
+            <a href="{% url 'grades:index' %}">
+                Home
+            </a>
+
+            <a href="{% url 'grades:add_player' %}">
+                Add Player
+            </a>
+
+            <a href="{% url 'grades:add_session' %}">
+                Add Session
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'grades:logout' %}">
+                    Logout
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'grades:login' %}">
+                    Login
+                </a>
+
+                <a href="{% url 'grades:register' %}">
+                    Register
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+    <main class="container">
+
+        {% block body %}
+        {% endblock %}
+
+    </main>
+
+    <script src="{% static 'grades/script.js' %}"></script>
+
+</body>
+</html>

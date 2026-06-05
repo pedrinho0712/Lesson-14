@@ -1,0 +1,19 @@
+{% extends "grades/layout.html" %}
+
+{% block body %}
+
+<h2>Add Student Grade</h2>
+
+<form action="{% url 'grades:add' %}" method="post">
+
+    {% csrf_token %}
+
+    {{ form }}
+
+    <br><br>
+
+    <input type="submit" value="Save">
+
+</form>
+
+{% endblock %}

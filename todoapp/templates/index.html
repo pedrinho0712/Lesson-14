@@ -1,0 +1,27 @@
+{% extends "todoapp/layout.html" %}
+
+{% block body %}
+
+<h2>Your Tasks</h2>
+
+<ul>
+
+    {% for task in tasks %}
+
+        <li>{{ task }}</li>
+
+    {% empty %}
+
+        <li>No tasks yet. Add your first task.</li>
+
+    {% endfor %}
+
+</ul>
+
+<p>
+    <a href="{% url 'todoapp:add' %}">
+        Add a New Task
+    </a>
+</p>
+
+{% endblock %}

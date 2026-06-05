@@ -1,146 +1,167 @@
-from django.test import TestCase, Client
+import json
+
+from django.test import TestCase
 from django.urls import reverse
+from django.contrib.auth.models import User
 
-from .models import Course, Student
-from .utils import is_passing
-
-
-# Test Python helper functions
-class UtilityTests(TestCase):
-
-    # A passing grade should return True
-    def test_passing_grade(self):
-
-        self.assertTrue(is_passing(90))
+from .models import Player, TrainingSession
 
 
-    # A failing grade should return False
-    def test_failing_grade(self):
-
-        self.assertFalse(is_passing(40))
-
-
-    # Negative grades should raise an error
-    def test_negative_grade(self):
-
-        with self.assertRaises(ValueError):
-
-            is_passing(-10)
-
-
-# Test Django models
-class StudentModelTests(TestCase):
+# Tests for the Player and TrainingSession models
+class ModelTests(TestCase):
 
     def setUp(self):
 
-        # Create a course before each test
-        self.course = Course.objects.create(
-            name="IT 140"
+        self.user = User.objects.create_user(
+            username="coach",
+            password="testpass123"
         )
 
-        # Create a student linked to the course
-        self.student = Student.objects.create(
-            student_name="Pedro",
-            grade=95,
-            comments="Excellent student",
-            course=self.course
+        self.player = Player.objects.create(
+            coach=self.user,
+            name="Pedro",
+            position="Midfielder",
+            age=19,
+            goal="Improve conditioning"
+        )
+
+        self.session = TrainingSession.objects.create(
+            player=self.player,
+            title="Strength Workout",
+            category="Strength",
+            duration=60,
+            intensity=8,
+            notes="Gym session"
         )
 
 
-    # Test if student fields were saved correctly
-    def test_student_fields(self):
+    # Test that a player is saved correctly
+    def test_player_fields(self):
+
+        self.assertEqual(self.player.name, "Pedro")
+
+        self.assertEqual(self.player.position, "Midfielder")
+
+
+    # Test the Player __str__ method
+    def test_player_string_method(self):
 
         self.assertEqual(
-            self.student.student_name,
+            str(self.player),
+            "Pedro - Midfielder"
+        )
+
+
+    # Test the ForeignKey relationship between Player and TrainingSession
+    def test_training_session_relationship(self):
+
+        self.assertEqual(
+            self.session.player.name,
             "Pedro"
         )
 
-        self.assertEqual(
-            self.student.grade,
-            95
-        )
 
-
-    # Test __str__ method
-    def test_student_string(self):
-
-        self.assertEqual(
-            str(self.student),
-            "Pedro - IT 140"
-        )
-
-
-    # Test ForeignKey relationship
-    def test_course_relationship(self):
-
-        self.assertEqual(
-            self.student.course.name,
-            "IT 140"
-        )
-
-
-# Test Django views
+# Tests for views and authentication behavior
 class ViewTests(TestCase):
 
     def setUp(self):
 
-        self.client = Client()
-
-        # Create course
-        self.course = Course.objects.create(
-            name="IT 140"
+        self.user = User.objects.create_user(
+            username="coach",
+            password="testpass123"
         )
 
-        # Create student
-        Student.objects.create(
-            student_name="Pedro",
-            grade=95,
-            comments="Excellent",
-            course=self.course
+        self.player = Player.objects.create(
+            coach=self.user,
+            name="Pedro",
+            position="Midfielder",
+            age=19,
+            goal="Improve conditioning"
         )
 
-
-    # Test homepage loads correctly
-    def test_index_page(self):
-
-        response = self.client.get('/')
-
-        self.assertEqual(
-            response.status_code,
-            200
+        TrainingSession.objects.create(
+            player=self.player,
+            title="Agility Drills",
+            category="Agility",
+            duration=45,
+            intensity=7,
+            notes="Cone drills"
         )
 
 
-    # Test API returns student data
-    def test_student_in_api(self):
+    # Unauthenticated users should be redirected to login
+    def test_home_requires_login(self):
 
-        response = self.client.get('/api/students/')
-
-        self.assertEqual(
-            response.status_code,
-            200
-        )
-
-        self.assertIn(
-            "Pedro",
-            response.content.decode()
-        )
-
-
-    # Test add form redirects correctly
-    def test_add_student_redirect(self):
-
-        response = self.client.post(
-            reverse('grades:add'),
-            {
-                'student_name': 'John',
-                'grade': 88,
-                'comments': 'Good work',
-                'course': self.course.id
-            }
+        response = self.client.get(
+            reverse("grades:index")
         )
 
         self.assertEqual(
             response.status_code,
             302
         )
+
+
+    # Logged-in users should be able to view the dashboard
+    def test_home_logged_in_status_code(self):
+
+        self.client.login(
+            username="coach",
+            password="testpass123"
+        )
+
+        response = self.client.get(
+            reverse("grades:index")
+        )
+
+        self.assertEqual(
+            response.status_code,
+            200
+        )
+
+
+    # API should return JSON data with labels and data keys
+    def test_chart_data_api_shape(self):
+
+        self.client.login(
+            username="coach",
+            password="testpass123"
+        )
+
+        response = self.client.get(
+            reverse("grades:chart_data")
+        )
+
+        self.assertEqual(
+            response.status_code,
+            200
+        )
+
+        data = json.loads(response.content)
+
+        self.assertIn("labels", data)
+
+        self.assertIn("data", data)
+
+
+    # Sessions API should return a sessions list
+    def test_sessions_api_returns_sessions(self):
+
+        self.client.login(
+            username="coach",
+            password="testpass123"
+        )
+
+        response = self.client.get(
+            reverse("grades:sessions_api")
+        )
+
+        self.assertEqual(
+            response.status_code,
+            200
+        )
+
+        data = json.loads(response.content)
+
+        self.assertIn("sessions", data)
+        

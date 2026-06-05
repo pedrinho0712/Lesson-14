@@ -10,6 +10,10 @@ function loadSessions(category = 'All') {
         const container =
             document.querySelector('#sessions-container');
 
+        if (!container) {
+            return;
+        }
+
         container.innerHTML = '';
 
         let sessions = data.sessions;
@@ -71,13 +75,86 @@ function loadSessions(category = 'All') {
 }
 
 
+// Load chart data from Django and render a bar chart
+function loadCategoryChart() {
+
+    const chartElement =
+        document.querySelector('#categoryChart');
+
+    if (!chartElement) {
+        return;
+    }
+
+    fetch('/api/chart-data/')
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        new Chart(chartElement, {
+
+            type: 'bar',
+
+            data: {
+
+                labels: data.labels,
+
+                datasets: [{
+
+                    label: 'Training Sessions by Category',
+
+                    data: data.data,
+
+                    borderWidth: 1
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    })
+
+    .catch(error => {
+
+        console.log(
+            'Chart error:',
+            error
+        );
+
+    });
+
+}
+
+
 // Run after page loads
 document.addEventListener('DOMContentLoaded', () => {
 
     loadSessions();
 
+    loadCategoryChart();
+
     // Filter buttons
     document.querySelectorAll('[data-category]')
+
     .forEach(button => {
 
         button.addEventListener('click', () => {

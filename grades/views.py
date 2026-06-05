@@ -164,6 +164,32 @@ def register_view(request):
         "form": form
     })
 
+# API endpoint that returns session counts by category
+@login_required(login_url="grades:login")
+def chart_data(request):
+
+    categories = [
+        "Strength",
+        "Conditioning",
+        "Agility",
+        "Recovery"
+    ]
+
+    data = []
+
+    for category in categories:
+
+        count = TrainingSession.objects.filter(
+            player__coach=request.user,
+            category=category
+        ).count()
+
+        data.append(count)
+
+    return JsonResponse({
+        "labels": categories,
+        "data": data
+    })
 
 def login_view(request):
     if request.method == "POST":

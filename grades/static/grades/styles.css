@@ -183,3 +183,17 @@ body {
     }
 
 }
+
+.chart-box {
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    height: 350px;
+}
+
+#categoryChart {
+    width: 100% !important;
+    height: 300px !important;
+}

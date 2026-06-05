@@ -49,4 +49,10 @@ urlpatterns = [
     name='player_detail'
     ),
 
+    path(
+    'api/chart-data/',
+    views.chart_data,
+    name='chart_data'
+    ),
+
 ]
